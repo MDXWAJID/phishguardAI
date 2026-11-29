@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="soc-grid">
+  <!-- THREAT INTAKE PANEL -->
+  <section class="soc-panel">
+    <div class="soc-panel-header">
+      <div class="soc-panel-title">
+        <span class="soc-panel-title-icon">⬢</span> // THREAT INTAKE CONSOLE
+      </div>
+      <div class="soc-panel-subtitle">READY</div>
+    </div>
+    <div class="soc-panel-body">
+      <!-- Input Type Segmented Control -->
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">INPUT TYPE SELECTION</label>
+        </div>
+        <div class="segmented-control" id="input_type_control">
+          <button type="button" class="segment-btn active" data-value="auto">
+            <span>⚡</span> AUTO DETECT
+          </button>
+          <button type="button" class="segment-btn" data-value="url">
+            <span>🔗</span> URL SCAN
+          </button>
+          <button type="button" class="segment-btn" data-value="email">
+            <span>✉</span> EMAIL BODY
+          </button>
+        </div>
+        <input type="hidden" id="input_type" value="auto">
+      </div>
+
+      <!-- Textarea Intake -->
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="content">TARGET CONTENT / HEADERS</label>
+        </div>
+        <div class="textarea-wrapper">
+          <textarea 
+            id="content" 
+            class="soc-textarea" 
+            placeholder="Paste a suspect URL (e.g. http://login-verify-account.xyz/secure) or full raw email content to evaluate..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+        <div class="validation-bar">
+          <div class="format-hint" id="format_hint">
+            <span class="hint-icon">ℹ</span> <span id="hint_text">Enter URL or Email text for automatic heuristic analysis</span>
+          </div>
+          <div class="char-counter" id="char_counter">0 / 50,000</div>
+        </div>
+      </div>
+
+      <!-- Error Alert Banner Container -->
+      <div id="error_banner" class="alert-banner hidden" style="margin-bottom: 16px; padding: 12px 16px; border-radius: 4px; background: rgba(255, 51, 102, 0.12); border: 1px solid var(--danger-red); color: #ff6688; font-family: var(--font-mono); font-size: 12px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span style="font-weight: bold; margin-right: 6px;">[ERROR]</span>
+          <span id="error_text"></span>
+        </div>
+        <button type="button" onclick="document.getElementById('error_banner').classList.add('hidden')" style="background: none; border: none; color: #ff6688; cursor: pointer; font-weight: bold;">✕</button>
+      </div>
+
+      <!-- Action Button Row -->
+      <div style="display: flex; gap: 12px;">
+        <button type="button" id="scan_btn" class="cta-button" style="flex: 1;">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text">RUN THREAT DETECTION</span>
+        </button>
+        <button type="button" id="clear_btn" class="segment-btn" style="padding: 0 20px; border: 1px solid var(--border-color); background: var(--panel-bg-alt); color: var(--text-muted); cursor: pointer; font-family: var(--font-mono); font-weight: 600; border-radius: 4px;" title="Clear input and reset verdict">
+          <span>🧹</span> CLEAR
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICT PANEL -->
+  <section class="soc-panel">
+    <div class="soc-panel-header">
+      <div class="soc-panel-title">
+        <span class="soc-panel-title-icon">🎯</span> // DETECTION VERDICT
+      </div>
+      <div class="soc-panel-subtitle" id="panel_status">AWAITING INPUT</div>
+    </div>
+    <div class="soc-panel-body">
+      <!-- Empty State Container -->
+      <div id="empty_verdict" class="verdict-empty">
+        <div class="empty-radar-icon">📡</div>
+        <div class="empty-title">AWAITING THREAT INTAKE DATA</div>
+        <div class="empty-desc">
+          Select input mode and submit suspicious URL or raw email text on the intake console to initiate neural feature classification.
+        </div>
+        <div style="margin-top: 16px; font-size: 11px;">
+          <span style="color: var(--accent-cyan);">SYS_READY</span> &gt; awaiting sample input<span class="blinking-cursor"></span>
+        </div>
+      </div>
+
+      <!-- Active Verdict Result Container -->
+      <div id="active_verdict" class="verdict-content hidden">
+        <!-- Prominent Risk Hero Card -->
+        <div id="risk_hero_card" class="risk-hero-card">
+          <div class="risk-left">
+            <span class="risk-label-sub">ANALYSIS CLASSIFICATION VERDICT</span>
+            <span id="verdict_badge" class="risk-badge-large">SAFE</span>
+          </div>
+          <div id="verdict_icon" class="risk-icon-xl">🛡️</div>
+        </div>
+
+        <!-- Visual Confidence Meter Gauge -->
+        <div class="gauge-section">
+          <div class="gauge-header">
+            <span class="gauge-title">THREAT CONFIDENCE LEVEL</span>
+            <span id="confidence_val_text" class="gauge-score-value">0.0%</span>
+          </div>
+          <div class="meter-track" id="meter_track">
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+            <div class="meter-segment"></div>
+          </div>
+        </div>
+
+        <!-- Supporting Evidence List -->
+        <div class="evidence-section">
+          <div class="evidence-header">// SUPPORTING THREAT SIGNALS &amp; EVIDENCE</div>
+          <div id="evidence_list" class="evidence-list">
+            <!-- Dynamically populated evidence items -->
+          </div>
+        </div>
+
+        <!-- Collapsible Technical Details Section -->
+        <details class="tech-details">
+          <summary>
+            <span>▶ TECHNICAL METADATA &amp; FEATURE VECTORS</span>
+            <span style="font-size: 10px; color: var(--accent-cyan);">VIEW RAW JSON</span>
+          </summary>
+          <div class="tech-details-content">
+            <div class="meta-grid">
+              <div class="meta-item">
+                <div class="meta-key">RESOLVED TYPE</div>
+                <div id="meta_input_type" class="meta-value">URL</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">SCAN TIMESTAMP</div>
+                <div id="meta_timestamp" class="meta-value">JUST NOW</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">CONTENT LENGTH</div>
+                <div id="meta_length" class="meta-value">0 CHARS</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">CONFIDENCE</div>
+                <div id="meta_confidence" class="meta-value">0%</div>
+              </div>
+            </div>
+
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 4px;">RAW EXTRACTED FEATURES:</div>
+            <pre id="raw_json_view" class="json-view"></pre>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const contentInput = document.getElementById("content");
+    const charCounter = document.getElementById("char_counter");
+    const scanBtn = document.getElementById("scan_btn");
+    const clearBtn = document.getElementById("clear_btn");
+    const errorBanner = document.getElementById("error_banner");
+    const errorText = document.getElementById("error_text");
+    const inputTypeControl = document.getElementById("input_type_control");
+    const inputTypeHidden = document.getElementById("input_type");
+    const emptyVerdict = document.getElementById("empty_verdict");
+    const activeVerdict = document.getElementById("active_verdict");
+    const panelStatus = document.getElementById("panel_status");
+    const hintText = document.getElementById("hint_text");
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBanner.classList.remove("hidden");
+    }
+
+    function hideError() {
+      errorBanner.classList.add("hidden");
+      errorText.textContent = "";
+    }
+
+    function resetVerdict() {
+      activeVerdict.classList.add("hidden");
+      emptyVerdict.classList.remove("hidden");
+      panelStatus.textContent = "AWAITING INPUT";
+    }
+
+    // Segmented Control click handling
+    inputTypeControl.querySelectorAll(".segment-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inputTypeControl.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const val = btn.dataset.value;
+        inputTypeHidden.value = val;
+
+        if (val === "url") {
+          hintText.textContent = "Format requirement: Enter web domain or full URL string";
+        } else if (val === "email") {
+          hintText.textContent = "Format requirement: Paste raw email body or header lines";
+        } else {
+          hintText.textContent = "Enter URL or Email text for automatic heuristic analysis";
+        }
+      });
+    });
+
+    // Character counter logic
+    contentInput.addEventListener("input", () => {
+      hideError();
+      const len = contentInput.value.length;
+      charCounter.textContent = `${len.toLocaleString()} / 50,000`;
+      if (len > 50000) {
+        showError("Input length exceeds maximum limit of 50,000 characters.");
+      } else if (len > 45000) {
+        charCounter.classList.add("limit-near");
+      } else {
+        charCounter.classList.remove("limit-near");
+      }
+    });
+
+    // Clear Button Handler
+    clearBtn.addEventListener("click", () => {
+      contentInput.value = "";
+      charCounter.textContent = "0 / 50,000";
+      charCounter.classList.remove("limit-near");
+      hideError();
+      resetVerdict();
+      contentInput.focus();
+    });
+
+    // Run Detection Action
+    scanBtn.addEventListener("click", async () => {
+      hideError();
+      const content = contentInput.value.trim();
+      const inputType = inputTypeHidden.value;
+
+      if (!content) {
+        showError("Target content is empty. Please enter a URL or raw text to scan.");
+        contentInput.focus();
+        return;
+      }
+
+      if (content.length > 50000) {
+        showError("Target content exceeds limit of 50,000 characters. Please shorten input.");
+        return;
+      }
+
+      // Enter Loading / Scanning State
+      scanBtn.disabled = true;
+      scanBtn.classList.add("scanning");
+      scanBtn.querySelector(".btn-text").textContent = "SCANNING & EXTRACTING FEATURES...";
+      panelStatus.textContent = "SCANNING...";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: content, content_type: inputType })
+        });
+
+        if (response.status === 401) {
+          window.location = "/login";
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Analysis request failed with status " + response.status);
+        }
+
+        // Render Results
+        renderVerdict(data, content);
+      } catch (err) {
+        showError(err.message || "Failed to process scan request.");
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.classList.remove("scanning");
+        scanBtn.querySelector(".btn-text").textContent = "RUN THREAT DETECTION";
+      }
+    });
+
+    function renderVerdict(data, rawContent) {
+      emptyVerdict.classList.add("hidden");
+      activeVerdict.classList.remove("hidden");
+      panelStatus.textContent = "ANALYSIS COMPLETE";
+
+      const verdict = (data.verdict || "safe").toLowerCase();
+      const confidence = parseFloat(data.confidence || 0);
+      const isPhishing = verdict === "phishing";
+
+      // Classify verdict as PHISHING, SUSPICIOUS, or SAFE
+      let verdictCategory = "SAFE";
+      if (isPhishing) {
+        verdictCategory = confidence > 75 ? "PHISHING" : "SUSPICIOUS";
+      } else {
+        verdictCategory = confidence > 80 ? "SAFE" : "SUSPICIOUS";
+      }
+
+      // Risk Hero Card Styling
+      const riskCard = document.getElementById("risk_hero_card");
+      const badge = document.getElementById("verdict_badge");
+      const icon = document.getElementById("verdict_icon");
+
+      riskCard.className = "risk-hero-card " + verdictCategory.toLowerCase();
+      badge.textContent = verdictCategory;
+
+      if (verdictCategory === "PHISHING") {
+        icon.textContent = "🛑";
+      } else if (verdictCategory === "SUSPICIOUS") {
+        icon.textContent = "⚠️";
+      } else {
+        icon.textContent = "🛡️";
+      }
+
+      // Confidence Meter Gauge
+      document.getElementById("confidence_val_text").textContent = `${confidence.toFixed(1)}%`;
+      const activeClass = "active-" + verdictCategory.toLowerCase();
+      const meterSegments = document.querySelectorAll("#meter_track .meter-segment");
+      const activeCount = Math.round((confidence / 100) * 10);
+
+      meterSegments.forEach((seg, idx) => {
+        seg.className = "meter-segment";
+        if (idx < activeCount) {
+          seg.classList.add(activeClass);
+        }
+      });
+
+      // Supporting Evidence List Generation
+      const evidenceList = document.getElementById("evidence_list");
+      evidenceList.innerHTML = "";
+      const evidenceItems = buildEvidenceList(data.features, verdictCategory, data.input_type);
+
+      evidenceItems.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "evidence-item";
+        div.innerHTML = `
+          <div class="evidence-left">
+            <span class="severity-tag ${item.severityClass}">${item.severityText}</span>
+            <span class="evidence-desc">${item.desc}</span>
+          </div>
+          <span class="evidence-val">${item.val}</span>
+        `;
+        evidenceList.appendChild(div);
+      });
+
+      // Collapsible Metadata
+      document.getElementById("meta_input_type").textContent = (data.input_type || "auto").toUpperCase();
+      document.getElementById("meta_timestamp").textContent = new Date().toLocaleTimeString();
+      document.getElementById("meta_length").textContent = `${rawContent.length.toLocaleString()} CHARS`;
+      document.getElementById("meta_confidence").textContent = `${confidence.toFixed(1)}%`;
+
+      document.getElementById("raw_json_view").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function buildEvidenceList(f, verdictCategory, inputType) {
+      if (!f) return [];
+      const items = [];
+
+      if (f.tld_suspicious === 1) {
+        items.push({
+          severityClass: "critical",
+          severityText: "CRITICAL",
+          desc: "High-risk / suspicious Top-Level Domain detected (.xyz / .top / .tk)",
+          val: "MATCH"
+        });
+      }
+
+      if (f.ip_address === 1) {
+        items.push({
+          severityClass: "critical",
+          severityText: "CRITICAL",
+          desc: "Raw IP address used in host instead of verified domain name",
+          val: "DETECTED"
+        });
+      }
+
+      if (f.has_login_keyword === 1) {
+        items.push({
+          severityClass: "high",
+          severityText: "HIGH",
+          desc: "Credential / authentication keyword matched (login, signin, password)",
+          val: "PRESENT"
+        });
+      }
+
+      if (f.body_html_script === 1) {
+        items.push({
+          severityClass: "high",
+          severityText: "HIGH",
+          desc: "Executable script / iframe markup injected in body content",
+          val: "FOUND"
+        });
+      }
+
+      if (f.has_at === 1) {
+        items.push({
+          severityClass: "high",
+          severityText: "HIGH",
+          desc: "Obfuscated userinfo '@' symbol detected in URL structure",
+          val: "DETECTED"
+        });
+      }
+
+      if (f.entropy > 4.2) {
+        items.push({
+          severityClass: "warning",
+          severityText: "WARNING",
+          desc: "Elevated character randomness entropy (obfuscation signal)",
+          val: `${f.entropy.toFixed(2)} bits`
+        });
+      }
+
+      if (f.subdomain_count > 2) {
+        items.push({
+          severityClass: "warning",
+          severityText: "WARNING",
+          desc: "Excessive domain nesting / subdomain depth (typosquatting indicator)",
+          val: `${f.subdomain_count} subdomains`
+        });
+      }
+
+      if (f.https === 0 && inputType === "url") {
+        items.push({
+          severityClass: "warning",
+          severityText: "WARNING",
+          desc: "Unencrypted HTTP transport protocol (SSL certificate missing)",
+          val: "NON-SSL"
+        });
+      }
+
+      if (f.keyword_count > 0) {
+        items.push({
+          severityClass: "warning",
+          severityText: "WARNING",
+          desc: "Targeted phishing keyword triggers matched in content",
+          val: `${f.keyword_count} keywords`
+        });
+      }
+
+      if (items.length === 0 || verdictCategory === "SAFE") {
+        items.unshift({
+          severityClass: "safe-signal",
+          severityText: "SAFE",
+          desc: "Domain syntax and structural heuristics align with benign standards",
+          val: "PASS"
+        });
+      }
+
+      return items;
+    }
+  });
+</script>
+{% endblock %}

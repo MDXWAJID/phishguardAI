@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel narrow">
+  <h1>// SOC LOGIN</h1>
+  <p class="muted">authenticated access only</p>
+
+  {% if error %}
+    <div class="alert threat">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login">
+    <label for="username">username</label>
+    <input id="username" name="username" autocomplete="username" required>
+
+    <label for="password">password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+    <button type="submit">ACCESS TERMINAL</button>
+  </form>
+</section>
+{% endblock %}

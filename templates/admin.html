@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>// ADMIN CONSOLE</h1>
+
+<section class="grid">
+  <div class="panel stat">
+    <div class="muted">total scans</div>
+    <div>{{ stats.total }}</div>
+  </div>
+
+  <div class="panel stat">
+    <div class="muted">phishing</div>
+    <div>{{ stats.phishing }}</div>
+  </div>
+
+  <div class="panel stat">
+    <div class="muted">safe</div>
+    <div>{{ stats.safe }}</div>
+  </div>
+
+  <div class="panel stat">
+    <div class="muted">flagged</div>
+    <div>{{ stats.flagged }}</div>
+  </div>
+
+  <div class="panel stat">
+    <div class="muted">users</div>
+    <div>{{ stats.users }}</div>
+  </div>
+
+  <div class="panel stat">
+    <div class="muted">model accuracy</div>
+    <div>
+      {% if accuracy is none %}
+        n/a
+      {% else %}
+        {{ accuracy }}%
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>// SCAN LOGS</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>time</th>
+        <th>user</th>
+        <th>type</th>
+        <th>content</th>
+        <th>verdict</th>
+        <th>confidence</th>
+        <th>flag</th>
+        <th>action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for scan in scans %}
+      <tr>
+        <td>{{ scan.id }}</td>
+        <td>{{ scan.created_at }}</td>
+        <td>{{ scan.username }}</td>
+        <td>{{ scan.input_type }}</td>
+        <td class="content-cell">{{ scan.content[:80] }}</td>
+        <td>
+          <span class="badge {{ 'threat' if scan.verdict == 'phishing' else 'safe' }}">
+            {{ scan.verdict }}
+          </span>
+        </td>
+        <td>{{ scan.confidence }}%</td>
+        <td>
+          {% if scan.flagged %}
+            FLAGGED
+            {% if scan.corrected_label %}
+              -&gt; {{ scan.corrected_label }}
+            {% endif %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>
+          <form class="inline" method="post" action="/admin/scan/{{ scan.id }}/flag">
+            <select name="corrected_label">
+              <option value="safe" {% if scan.corrected_label == 'safe' %}selected{% endif %}>safe</option>
+              <option value="phishing" {% if scan.corrected_label == 'phishing' %}selected{% endif %}>phishing</option>
+            </select>
+            <button type="submit">flag</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>// USER MANAGEMENT</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>username</th>
+        <th>role</th>
+        <th>active</th>
+        <th>created</th>
+        <th>action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.role }}</td>
+        <td>{{ "yes" if u.is_active else "no" }}</td>
+        <td>{{ u.created_at }}</td>
+        <td>
+          <form class="inline" method="post" action="/admin/user/{{ u.id }}">
+            <select name="role">
+              <option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option>
+              <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+            </select>
+
+            <label class="inline-check">
+              <input type="checkbox" name="is_active" value="1" {% if u.is_active %}checked{% endif %}>
+              active
+            </label>
+
+            <button type="submit">save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>// CREATE USER</h3>
+  <form class="inline" method="post" action="/admin/user/create">
+    <input name="username" placeholder="username" required>
+    <input name="password" type="password" placeholder="password" required>
+    <select name="role">
+      <option value="user">user</option>
+      <option value="admin">admin</option>
+    </select>
+    <button type="submit">create</button>
+  </form>
+</section>
+{% endblock %}

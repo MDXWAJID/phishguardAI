@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PHISHGUARD // SOC COMMAND CENTER{% endblock %}</title>
+  <!-- Google Fonts for JetBrains Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='soc.css') }}">
+</head>
+<body class="soc-body">
+  <!-- Subtle technical grid & scanline overlays -->
+  <div class="bg-grid"></div>
+  <div class="scanlines"></div>
+
+  <!-- Persistent Header Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/dashboard" class="brand">
+        <span class="brand-prefix">&gt;_</span> PHISHGUARD<span class="brand-highlight">_AI</span>
+        <span class="brand-ver">v2.4</span>
+      </a>
+    </div>
+
+    <nav class="topbar-nav">
+      {% if user %}
+        <a href="/dashboard" class="nav-link active">
+          <span class="nav-icon">⬡</span> Dashboard
+        </a>
+        <a href="/arena" class="nav-link">
+          <span class="nav-icon">⚔</span> Arena
+        </a>
+        {% if user.role == 'admin' %}
+          <a href="/admin" class="nav-link">
+            <span class="nav-icon">⬢</span> Admin Logs
+          </a>
+        {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="topbar-right">
+      <div class="status-indicator" title="SOC Engine Status: Online">
+        <span class="status-dot"></span>
+        <span class="status-text">SYS_ONLINE</span>
+      </div>
+
+      {% if user %}
+        <div class="user-pill">
+          <span class="user-role-tag {{ user.role }}">{{ user.role | upper }}</span>
+          <span class="user-name">{{ user.username }}</span>
+          <a href="/logout" class="logout-btn" title="Sign out of console">⏻</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="main-layout">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

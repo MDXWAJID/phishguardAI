@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-dark: #0a0e1a;
+  --color-panel-bg: #101828;
+  --color-border-low: rgba(0, 255, 255, 0.1);
+  --color-accent-cyan: #00e5ff;
+  --color-accent-green: #00ff9d;
+  --color-accent-amber: #ffbf00;
+  --color-accent-red: #ff4d4f;
+}
+
+/* Custom globals */
+:root {
+  --bg-dark: #0a0e1a;
+  --panel-bg: #101828;
+  --border-low: rgba(0,255,255,0.1);
+  --accent-cyan: #00e5ff;
+  --accent-green: #00ff9d;
+  --accent-amber: #ffbf00;
+  --accent-red: #ff4d4f;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: #f0f0f0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Glow effect utility */
+.glow {
+  box-shadow: 0 0 8px rgba(0,255,255,0.4);
+}
+
+/* Card base */
+.card {
+  background-color: var(--panel-bg);
+  border-radius: 0.5rem; /* rounded-lg */
+  border: 1px solid var(--border-low);
+  padding: 1rem; /* p-4 */
+}
+
+/* Rounded-lg with subtle inner glow on hover */
+.card:hover {
+  box-shadow: 0 0 8px rgba(0,255,255,0.4);
+}
+
+/* Pill badge */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

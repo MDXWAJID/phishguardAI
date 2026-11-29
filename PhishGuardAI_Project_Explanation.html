@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PhishGuard AI – Full Project Explanation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── COVER PAGE ─────────────────────────────────── */
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 40px;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,200,255,0.1);
+      top: -100px; left: -100px;
+    }
+    .cover::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,200,255,0.08);
+      bottom: -80px; right: -80px;
+    }
+    .cover-badge {
+      background: rgba(0,200,255,0.15);
+      border: 1px solid rgba(0,200,255,0.4);
+      color: #00c8ff;
+      font-size: 11px;
+      letter-spacing: 3px;
+      padding: 6px 20px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      position: relative; z-index:1;
+    }
+    .cover-title {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      position: relative; z-index:1;
+    }
+    .cover-title span { color: #00c8ff; }
+    .cover-subtitle {
+      font-size: 20px;
+      color: #94a3b8;
+      margin-top: 16px;
+      font-weight: 300;
+      position: relative; z-index:1;
+    }
+    .cover-divider {
+      width: 80px; height: 3px;
+      background: linear-gradient(90deg, #00c8ff, #0080ff);
+      border-radius: 2px;
+      margin: 30px auto;
+      position: relative; z-index:1;
+    }
+    .cover-meta {
+      position: relative; z-index:1;
+      margin-top: 10px;
+    }
+    .cover-meta p {
+      color: #64748b;
+      font-size: 13px;
+      margin: 4px 0;
+    }
+    .cover-meta strong { color: #94a3b8; }
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 40px;
+      position: relative; z-index:1;
+    }
+    .tech-tag {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────── */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 50px;
+    }
+    .section-break { page-break-before: always; }
+
+    /* ── CHAPTER HEADER ─────────────────────────────── */
+    .chapter {
+      margin-bottom: 40px;
+    }
+    .chapter-number {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #0080ff;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .chapter-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      border-bottom: 3px solid #0080ff;
+      padding-bottom: 12px;
+    }
+    .chapter-intro {
+      margin-top: 16px;
+      color: #475569;
+      font-size: 15px;
+    }
+
+    /* ── SECTION ────────────────────────────────────── */
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin: 32px 0 10px;
+      padding-left: 14px;
+      border-left: 4px solid #0080ff;
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin: 22px 0 8px;
+    }
+    p { margin-bottom: 14px; color: #334155; }
+
+    /* ── STEP BOX ───────────────────────────────────── */
+    .steps { list-style: none; padding: 0; margin: 18px 0; }
+    .steps li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0080ff, #00c8ff);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-content strong { display: block; color: #1e3a5f; font-size: 15px; }
+    .step-content span { color: #475569; font-size: 14px; }
+
+    /* ── CARDS ──────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin: 20px 0;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .card-icon { font-size: 26px; margin-bottom: 10px; }
+    .card-title { font-weight: 700; color: #1e3a5f; font-size: 14px; margin-bottom: 6px; }
+    .card-desc { color: #64748b; font-size: 13px; line-height: 1.6; }
+
+    /* ── CODE BLOCK ─────────────────────────────────── */
+    .code-block {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .code-block pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .code-block .comment { color: #64748b; }
+    .code-block .kw { color: #00c8ff; }
+    .code-block .string { color: #86efac; }
+    .code-block .fn { color: #fbbf24; }
+
+    /* ── TABLE ──────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 13px;
+    }
+    th {
+      background: #1e3a5f;
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── HIGHLIGHT BOXES ────────────────────────────── */
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid #3b82f6;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+    .info-box .box-title {
+      font-weight: 700;
+      color: #1d4ed8;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .info-box p { color: #1e40af; margin: 0; font-size: 14px; }
+
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid #f59e0b;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+    .warn-box .box-title { font-weight: 700; color: #92400e; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .warn-box p { color: #78350f; margin: 0; font-size: 14px; }
+
+    .success-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 5px solid #22c55e;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+    .success-box .box-title { font-weight: 700; color: #14532d; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .success-box p { color: #15803d; margin: 0; font-size: 14px; }
+
+    /* ── FLOW DIAGRAM ───────────────────────────────── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 20px 0;
+    }
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+    .flow-box {
+      flex: 1;
+      background: #1e3a5f;
+      color: white;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #0080ff;
+      padding: 8px;
+    }
+    .flow-sub { font-size: 11px; font-weight: 300; color: #94a3b8; display: block; margin-top: 4px; }
+
+    /* ── FEATURE PILLS ──────────────────────────────── */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .pill {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.danger { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .pill.warn { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    .pill.green { background: #f0fdf4; border-color: #bbf7d0; color: #16a34a; }
+
+    /* ── TOC ────────────────────────────────────────── */
+    .toc {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin: 30px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .toc-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e3a5f;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .toc ol { padding-left: 20px; }
+    .toc li { padding: 5px 0; color: #334155; font-size: 14px; }
+    .toc li::marker { color: #0080ff; font-weight: 700; }
+    .toc .toc-sub { font-size: 13px; color: #64748b; margin-left: 16px; list-style-type: disc; }
+
+    /* ── PRINT ──────────────────────────────────────── */
+    @media print {
+      body { background: white; }
+      .cover { min-height: 100vh; }
+      .section-break { page-break-before: always; }
+      .card-grid { page-break-inside: avoid; }
+      h2, h3 { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     COVER PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Final Year Project Documentation</div>
+  <div class="cover-title">Phish<span>Guard</span> AI</div>
+  <div class="cover-subtitle">AI-Powered Phishing Detection Web Application</div>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <p><strong>Project Type:</strong> Machine Learning + Web Application</p>
+    <p><strong>Core Technology:</strong> Python · FastAPI · Random Forest · SQLite</p>
+    <p><strong>Purpose:</strong> Detect phishing URLs and malicious emails in real-time</p>
+    <p><strong>Prepared For:</strong> Academic Presentation to Professors &amp; Examiners</p>
+  </div>
+  <div class="tech-tags">
+    <span class="tech-tag">🐍 Python 3.11</span>
+    <span class="tech-tag">⚡ FastAPI</span>
+    <span class="tech-tag">🤖 Random Forest ML</span>
+    <span class="tech-tag">🗄️ SQLite</span>
+    <span class="tech-tag">🔐 bcrypt Auth</span>
+    <span class="tech-tag">🌐 Jinja2 Templates</span>
+    <span class="tech-tag">📊 scikit-learn</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="toc">
+    <div class="toc-title">📋 Table of Contents</div>
+    <ol>
+      <li>What is PhishGuard AI? (Problem Statement)</li>
+      <li>Project Objectives &amp; Goals</li>
+      <li>Technology Stack – What tools were used and why</li>
+      <li>Project Architecture – How all parts connect</li>
+      <li>Step-by-Step Development Journey
+        <ul class="toc-sub">
+          <li>Step 1 – Project Setup &amp; Configuration</li>
+          <li>Step 2 – Database Design</li>
+          <li>Step 3 – Feature Engineering (The Brain of the System)</li>
+          <li>Step 4 – Machine Learning Model Training</li>
+          <li>Step 5 – User Authentication System</li>
+          <li>Step 6 – Web API (Backend Routes)</li>
+          <li>Step 7 – User Interface (Frontend)</li>
+          <li>Step 8 – Admin Panel</li>
+        </ul>
+      </li>
+      <li>How the System Works – End to End Flow</li>
+      <li>The 17 Features Explained Simply</li>
+      <li>Machine Learning Model Explained</li>
+      <li>Security Features</li>
+      <li>Limitations &amp; Future Scope</li>
+      <li>Conclusion</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 1 — WHAT IS PHISHGUARD AI?
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 01</div>
+    <div class="chapter-title">What is PhishGuard AI?</div>
+    <div class="chapter-intro">Understanding the problem we are solving before we look at the solution.</div>
+  </div>
+
+  <h2>🎯 The Problem: Phishing Attacks</h2>
+  <p>
+    Phishing is a type of cyber attack where criminals create <strong>fake websites or send fake emails</strong> that look exactly like real ones (like banks, PayPal, Amazon, etc.) to trick people into giving their passwords, credit card numbers, or personal information.
+  </p>
+  <p>
+    For example, a person may receive an email saying <em>"Your account will be suspended — click here to verify"</em>. The link looks real but actually goes to a fake website that steals their login details. This is phishing.
+  </p>
+
+  <div class="warn-box">
+    <div class="box-title">⚠️ How big is this problem?</div>
+    <p>According to cybersecurity reports, phishing is responsible for over <strong>90% of all data breaches</strong>. Millions of people lose money and sensitive data every year due to phishing attacks.</p>
+  </div>
+
+  <h2>💡 Our Solution: PhishGuard AI</h2>
+  <p>
+    PhishGuard AI is a <strong>web application powered by Artificial Intelligence</strong> that can automatically analyze a suspicious URL (web link) or an email body and tell you within seconds whether it is:
+  </p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">SAFE</div>
+      <div class="card-desc">The URL or email shows no signs of being malicious. It appears to be from a legitimate source.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛑</div>
+      <div class="card-title">PHISHING</div>
+      <div class="card-desc">The content shows strong signs of being a phishing attempt. The user is warned not to click or respond.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚠️</div>
+      <div class="card-title">SUSPICIOUS</div>
+      <div class="card-desc">Some warning signs are present but not conclusive. The user should proceed with extreme caution.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Confidence Score</div>
+      <div class="card-desc">A percentage score (e.g., 92.5%) that tells how confident the AI is in its decision.</div>
+    </div>
+  </div>
+
+  <div class="success-box">
+    <div class="box-title">✅ Key Achievement</div>
+    <p>PhishGuard AI works <strong>without internet connection</strong> after setup. The AI model runs entirely on your computer — no cloud, no external API needed. It is fast, private, and lightweight.</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 2 — PROJECT OBJECTIVES
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 02</div>
+    <div class="chapter-title">Project Objectives &amp; Goals</div>
+    <div class="chapter-intro">What exactly did we set out to build?</div>
+  </div>
+
+  <p>When this project was started, the following goals were defined:</p>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Build a real-time phishing detector</strong>
+        <span>The system should analyze any given URL or email text and return a verdict (phishing/safe) instantly without making the user wait.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Use Machine Learning (not just keyword lists)</strong>
+        <span>Instead of just checking if the word "login" is in a URL, train an actual AI model on thousands of real phishing and safe examples so it learns patterns intelligently.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Build a secure multi-user web application</strong>
+        <span>Create a full web interface where multiple users can log in with their own accounts, run scans, and view history — all secured with proper authentication.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Create an Admin Panel for oversight</strong>
+        <span>An admin user can see all scans done by all users, manage user accounts, and even correct wrong predictions to improve the system.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Keep it lightweight and dependency-free</strong>
+        <span>No Docker, no cloud servers, no Node.js — the entire system runs with a simple Python command on any basic laptop.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <strong>Support both URLs and Email bodies</strong>
+        <span>The system should be smart enough to auto-detect whether the user pasted a URL or an email body, and apply different analysis logic for each type.</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 3 — TECHNOLOGY STACK
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 03</div>
+    <div class="chapter-title">Technology Stack</div>
+    <div class="chapter-intro">Every tool used in this project — and the reason why it was chosen.</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology</th>
+        <th>What it does in simple words</th>
+        <th>Why chosen?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Backend Framework</strong></td>
+        <td>FastAPI (Python)</td>
+        <td>The engine that runs the web server and handles all requests from the browser</td>
+        <td>Extremely fast, modern Python framework. Automatic data validation. Easy to use.</td>
+      </tr>
+      <tr>
+        <td><strong>Templating</strong></td>
+        <td>Jinja2</td>
+        <td>Creates HTML pages on the server side by filling in data from the database</td>
+        <td>Built into FastAPI, simple syntax, no JavaScript framework needed</td>
+      </tr>
+      <tr>
+        <td><strong>Database</strong></td>
+        <td>SQLite</td>
+        <td>Stores all users, sessions, and scan history in a single file on disk</td>
+        <td>No separate database server needed. Works right out of the box.</td>
+      </tr>
+      <tr>
+        <td><strong>Machine Learning</strong></td>
+        <td>scikit-learn (RandomForest)</td>
+        <td>The actual AI brain that classifies content as phishing or safe</td>
+        <td>Well-established, accurate, fast for real-time prediction, small model size</td>
+      </tr>
+      <tr>
+        <td><strong>Model Saving/Loading</strong></td>
+        <td>joblib</td>
+        <td>Saves the trained model to a file and loads it back when the app starts</td>
+        <td>Efficient for scikit-learn models. Used by official scikit-learn documentation.</td>
+      </tr>
+      <tr>
+        <td><strong>Password Security</strong></td>
+        <td>bcrypt</td>
+        <td>Converts passwords into unreadable hashes so they can never be stolen as plain text</td>
+        <td>Industry-standard password hashing algorithm used by major applications worldwide</td>
+      </tr>
+      <tr>
+        <td><strong>Frontend</strong></td>
+        <td>Vanilla HTML + CSS + JS</td>
+        <td>The user interface that appears in the browser</td>
+        <td>No build process, no npm, works instantly in any browser</td>
+      </tr>
+      <tr>
+        <td><strong>Server</strong></td>
+        <td>Uvicorn</td>
+        <td>The ASGI web server that makes the FastAPI app accessible via browser</td>
+        <td>Recommended server for FastAPI. Lightweight and fast.</td>
+      </tr>
+      <tr>
+        <td><strong>Data Processing</strong></td>
+        <td>pandas</td>
+        <td>Used during model training to load and process the PhishTank dataset</td>
+        <td>The standard library for data manipulation in Python</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    <div class="box-title">ℹ️ Design Philosophy</div>
+    <p>This project was deliberately built with <strong>minimal dependencies</strong>. No Docker containers, no Redis cache, no PostgreSQL — just Python and a few standard libraries. This means it can run on any laptop without complex setup.</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 4 — PROJECT ARCHITECTURE
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 04</div>
+    <div class="chapter-title">Project Architecture</div>
+    <div class="chapter-intro">How all the different parts of the project connect and talk to each other.</div>
+  </div>
+
+  <h2>📁 Folder Structure</h2>
+  <p>The project is organized into the following folders, each with a specific purpose:</p>
+
+  <div class="code-block"><pre>
+phishguardAI/
+│
+├── app/                 ← Main application code (the "brain")
+│   ├── config.py        ← Settings (file paths, session time, limits)
+│   ├── db.py            ← Database connection and table creation
+│   ├── auth.py          ← Login, logout, session management
+│   ├── features.py      ← URL & Email analysis (17 feature extraction)
+│   ├── model.py         ← Load the AI model and run predictions
+│   └── main.py          ← All web routes (URLs that users visit)
+│
+├── templates/           ← HTML pages shown to the user
+│   ├── base.html        ← Common layout (header, navigation)
+│   ├── login.html       ← Login page
+│   ├── dashboard.html   ← Main scan interface
+│   ├── admin.html       ← Admin management panel
+│   └── forbidden.html   ← Access denied page
+│
+├── static/              ← CSS and design files
+│   └── soc.css          ← Styling for the dashboard UI
+│
+├── scripts/             ← One-time setup scripts
+│   ├── init_db.py       ← Creates the database and default users
+│   └── train_model.py   ← Downloads data, trains and saves the AI model
+│
+├── data/                ← Database file (created automatically)
+├── model/               ← Saved AI model file (created after training)
+└── requirements.txt     ← List of all Python packages needed
+  </pre></div>
+
+  <h2>🔄 System Architecture Diagram</h2>
+  <p>Here is how all components interact when a user scans a URL:</p>
+
+  <div class="flow">
+    <div class="flow-row">
+      <div class="flow-box" style="background:#1e40af;">
+        👤 User (Browser)
+        <span class="flow-sub">Types URL or pastes email body</span>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ HTTP POST Request to /predict</div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:#1e3a5f;">
+        ⚡ FastAPI Web Server (main.py)
+        <span class="flow-sub">Verifies user is logged in, validates input</span>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ Calls extract_features()</div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:#14532d;">
+        🔬 Feature Extractor (features.py)
+        <span class="flow-sub">Calculates 17 numerical measurements from the input</span>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ Passes 17 numbers to model</div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:#713f12;">
+        🤖 Random Forest Model (model.py)
+        <span class="flow-sub">Analyzes the 17 features, returns phishing probability</span>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ Saves result to database</div>
+    <div class="flow-row" style="gap:18px;">
+      <div class="flow-box" style="background:#4c1d95; flex:0.5;">
+        🗄️ SQLite Database
+        <span class="flow-sub">Stores scan record</span>
+      </div>
+      <div class="flow-box" style="background:#1e3a5f; flex:0.5;">
+        📤 JSON Response
+        <span class="flow-sub">verdict + confidence + features</span>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ Browser renders result</div>
+    <div class="flow-row">
+      <div class="flow-box" style="background:#1e40af;">
+        🖥️ Dashboard UI Shows Result
+        <span class="flow-sub">SAFE 🛡️ / PHISHING 🛑 / SUSPICIOUS ⚠️ with evidence list</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 5 — DEVELOPMENT STEPS
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 05</div>
+    <div class="chapter-title">Step-by-Step Development Journey</div>
+    <div class="chapter-intro">How the project was built from scratch — explained like a story.</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <h2>🔧 Step 1: Project Setup &amp; Configuration</h2>
+  <p><strong>File: <code>app/config.py</code></strong></p>
+  <p>
+    The first thing we did was define where all important files should be stored. Think of this like a map of the project — it tells every other part of the code where to find the database and where to save the trained AI model.
+  </p>
+
+  <div class="code-block"><pre>
+<span class="comment"># config.py — the "map" of our project</span>
+BASE_DIR = Path(__file__).resolve().parent.parent  <span class="comment"># Root folder of the project</span>
+DATA_DIR = BASE_DIR / <span class="string">"data"</span>                       <span class="comment"># Where database lives</span>
+MODEL_DIR = BASE_DIR / <span class="string">"model"</span>                      <span class="comment"># Where AI model lives</span>
+
+DB_PATH = DATA_DIR / <span class="string">"app.db"</span>                     <span class="comment"># The SQLite database file</span>
+MODEL_PATH = MODEL_DIR / <span class="string">"model.joblib"</span>            <span class="comment"># The trained AI model file</span>
+
+SESSION_TTL_HOURS = <span class="kw">12</span>          <span class="comment"># Users stay logged in for 12 hours</span>
+MAX_INPUT_CHARS = <span class="kw">20000</span>         <span class="comment"># Maximum input size allowed (to prevent abuse)</span>
+  </pre></div>
+
+  <p>This small file is important because all other files import from it. If we ever need to change a path, we only change it in one place.</p>
+
+  <!-- STEP 2 -->
+  <h2>🗄️ Step 2: Database Design</h2>
+  <p><strong>File: <code>app/db.py</code> and <code>scripts/init_db.py</code></strong></p>
+  <p>
+    The database is like the "memory" of the application. We designed three tables to store all data:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Table Name</th>
+        <th>What it stores</th>
+        <th>Important fields</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>users</strong></td>
+        <td>Registered user accounts</td>
+        <td>username, password_hash, role (user/admin), is_active</td>
+      </tr>
+      <tr>
+        <td><strong>sessions</strong></td>
+        <td>Login session tokens</td>
+        <td>token, user_id, created_at, expires_at</td>
+      </tr>
+      <tr>
+        <td><strong>scans</strong></td>
+        <td>Every scan ever performed</td>
+        <td>username, input_type, content, verdict, confidence, features_json, flagged</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    <div class="box-title">💡 Why SQLite?</div>
+    <p>SQLite stores the entire database in a <strong>single file</strong> (app.db). No separate database software needs to be installed. It is perfect for a project of this scale — fast, reliable, and zero-configuration.</p>
+  </div>
+
+  <p>
+    The <code>init_db.py</code> script is run once at the start. It creates these tables and inserts two default accounts: an <strong>admin</strong> account for management and a regular <strong>user</strong> account for testing.
+  </p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     STEP 3 — FEATURE ENGINEERING
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <h2>🔬 Step 3: Feature Engineering (The Most Important Part!)</h2>
+  <p><strong>File: <code>app/features.py</code></strong></p>
+
+  <p>
+    This is the <strong>most critical and innovative part</strong> of the project. A machine learning model cannot directly understand text. It only understands <strong>numbers</strong>. So we had to convert every URL or email into a list of 17 numbers — called <em>features</em>.
+  </p>
+
+  <div class="info-box">
+    <div class="box-title">📚 What is Feature Engineering?</div>
+    <p>Feature engineering is the process of extracting meaningful numerical measurements from raw data that an AI model can understand. For example, "Is the URL using HTTPS?" becomes the number 1 (yes) or 0 (no).</p>
+  </div>
+
+  <h3>The 17 Features Extracted</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Feature Name</th>
+        <th>Simple Explanation</th>
+        <th>Why Suspicious?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>length</td>
+        <td>How many characters is the URL or email?</td>
+        <td>Phishing URLs are often very long to hide the real domain</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>https</td>
+        <td>Does the URL start with https:// (secure) or http:// (not secure)?</td>
+        <td>Many phishing sites skip the S and use plain HTTP</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>has_at</td>
+        <td>Does the URL contain an "@" symbol?</td>
+        <td>Trick: <code>paypal.com@evil.xyz</code> — browser ignores everything before @</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>ip_address</td>
+        <td>Does the URL use a raw IP address like 192.168.1.1 instead of a name?</td>
+        <td>Legitimate sites always use proper domain names, not raw IPs</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>subdomain_count</td>
+        <td>How many sub-parts does the domain have?</td>
+        <td>Phishers stack many subdomains like <code>secure.login.paypal.evil.xyz</code></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>domain_length</td>
+        <td>How many characters is the domain name?</td>
+        <td>Phishing domains are often very long and random-looking</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>tld_suspicious</td>
+        <td>Is the top-level domain (the .xyz, .top part) on our known-suspicious list?</td>
+        <td>Phishers often register cheap, shady domains like .xyz, .tk, .top, .ml</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>url_count</td>
+        <td>How many URLs are inside the content?</td>
+        <td>Phishing emails often contain multiple redirect links</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>keyword_count</td>
+        <td>How many phishing-related words appear? (login, verify, account, paypal, etc.)</td>
+        <td>Phishing content is heavily keyword-loaded to create urgency</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>digit_count</td>
+        <td>How many numbers (0-9) appear in the URL?</td>
+        <td>Phishing URLs often include random numbers like <code>verify-account-2934521.xyz</code></td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td>hyphen_count</td>
+        <td>How many hyphens (-) are in the URL?</td>
+        <td>Legitimate domains rarely use multiple hyphens. Phishing domains: <code>secure-login-verify.xyz</code></td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td>entropy</td>
+        <td>How random / chaotic are the characters in the URL? (Shannon Entropy)</td>
+        <td>High randomness suggests encoded, obfuscated, or auto-generated phishing URLs</td>
+      </tr>
+      <tr>
+        <td>13</td>
+        <td>has_login_keyword</td>
+        <td>Contains words like login, signin, password, credential?</td>
+        <td>Phishing pages impersonate login screens — these words are dead giveaways</td>
+      </tr>
+      <tr>
+        <td>14</td>
+        <td>has_secure_keyword</td>
+        <td>Contains words like secure, verify, confirm, unlock?</td>
+        <td>Phishers use "security" language to create false urgency and trust</td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td>excessive_punctuation</td>
+        <td>Count of special characters like !, @, #, $, %, &amp; etc.</td>
+        <td>Excessive special characters are used to confuse filters or encode malicious content</td>
+      </tr>
+      <tr>
+        <td>16</td>
+        <td>email_header_like</td>
+        <td>Does the content have lines like "From:", "To:", "Subject:"?</td>
+        <td>Helps distinguish between a URL scan and a raw email scan for correct analysis</td>
+      </tr>
+      <tr>
+        <td>17</td>
+        <td>body_html_script</td>
+        <td>Does the content contain &lt;script&gt;, &lt;iframe&gt;, or javascript: code?</td>
+        <td>Injected scripts in emails are a strong indicator of malicious content</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Smart Auto-Detection</h3>
+  <p>The system automatically figures out whether you pasted a URL or an email body — you don't even have to tell it:</p>
+
+  <div class="code-block"><pre>
+<span class="comment"># Simple rule: If it starts with http:// or has no spaces → it's a URL</span>
+<span class="comment"># If it has multiple lines and email headers → it's an email body</span>
+
+<span class="kw">if</span> first_line starts with <span class="string">"http://"</span> or <span class="string">"www."</span>:
+    content_type = <span class="string">"url"</span>   → Apply URL analysis
+<span class="kw">else</span>:
+    content_type = <span class="string">"email"</span> → Apply Email analysis
+  </pre></div>
+
+  <h3>Shannon Entropy — What does it mean?</h3>
+  <p>
+    Entropy measures how "random" or "unpredictable" a string is. Think of it like this:
+  </p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">✅</div>
+      <div class="card-title">Low Entropy = Normal</div>
+      <div class="card-desc">www.google.com → repeating patterns, readable words → entropy ≈ 3.2</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚨</div>
+      <div class="card-title">High Entropy = Suspicious</div>
+      <div class="card-desc">http://xzf8q2-9k.xyz/a9d2b → random characters → entropy ≈ 4.8+</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     STEP 4 — ML MODEL
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <h2>🤖 Step 4: Machine Learning Model Training</h2>
+  <p><strong>File: <code>scripts/train_model.py</code></strong></p>
+
+  <p>
+    After building the feature extractor, we needed to train an AI that could learn from thousands of examples. This is called <strong>supervised machine learning</strong> — we give the model labeled examples (this is phishing, this is safe) and it learns to recognize the patterns.
+  </p>
+
+  <h3>How the Training Data Was Collected</h3>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Real Phishing URLs from PhishTank</strong>
+        <span>The script downloads up to 8,000 real, verified phishing URLs from PhishTank.com — a globally trusted database of phishing sites. These are actual malicious links reported by real users.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Generated Phishing Emails</strong>
+        <span>1,000 realistic phishing email bodies were programmatically generated — mimicking real-world phishing tactics like "your account will be suspended" messages with fake links.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Generated Safe URLs</strong>
+        <span>Safe URLs were generated using real legitimate domains (github.com, python.org, wikipedia.org, etc.) with realistic paths. These represent benign, normal web traffic.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Generated Safe Emails</strong>
+        <span>Safe email bodies like meeting reminders, release notes, and company updates were generated to represent normal business email communication.</span>
+      </div>
+    </li>
+  </ul>
+
+  <h3>The Training Process</h3>
+
+  <div class="code-block"><pre>
+<span class="comment"># Step 1: Extract features from all samples</span>
+<span class="kw">for</span> content, label, ctype <span class="kw">in</span> samples:
+    _, values, _ = <span class="fn">extract_features</span>(content, ctype)
+    X.append(values)   <span class="comment"># 17 numbers per sample</span>
+    y.append(label)    <span class="comment"># 0 = safe, 1 = phishing</span>
+
+<span class="comment"># Step 2: Split into training (80%) and testing (20%)</span>
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(X, y, test_size=<span class="kw">0.2</span>)
+
+<span class="comment"># Step 3: Train the Random Forest model</span>
+clf = <span class="fn">RandomForestClassifier</span>(
+    n_estimators=<span class="kw">150</span>,    <span class="comment"># 150 decision trees vote together</span>
+    max_depth=<span class="kw">25</span>,        <span class="comment"># Each tree can be up to 25 levels deep</span>
+    class_weight=<span class="string">'balanced'</span>  <span class="comment"># Handles unequal phishing vs safe counts</span>
+)
+clf.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="comment"># Step 4: Save the model to disk</span>
+joblib.<span class="fn">dump</span>(clf, MODEL_PATH)
+  </pre></div>
+
+  <h3>What is a Random Forest?</h3>
+
+  <p>
+    A Random Forest is an ensemble of many <strong>Decision Trees</strong>. Think of it like this:
+  </p>
+
+  <div class="info-box">
+    <div class="box-title">🌳 Analogy: Forest of Voters</div>
+    <p>Imagine you're trying to decide if a stranger is trustworthy. Instead of asking just one person, you ask 150 different experts. Each expert (decision tree) looks at the evidence differently and votes "safe" or "phishing". The majority vote wins. This is Random Forest — more trees = more accurate = less likely to be wrong.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🌲</div>
+      <div class="card-title">150 Decision Trees</div>
+      <div class="card-desc">Each tree learns different patterns from the training data and independently classifies a new input.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗳️</div>
+      <div class="card-title">Majority Voting</div>
+      <div class="card-desc">All 150 trees vote. If 120 out of 150 say "phishing", the final answer is phishing with 80% confidence.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <div class="card-title">Balanced Classes</div>
+      <div class="card-desc">class_weight='balanced' ensures the model doesn't favor the majority class when training data is unequal.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <div class="card-title">Probability Score</div>
+      <div class="card-desc">The model returns a probability (0–100%). Above 50% = phishing, below = safe. The percentage = confidence.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     STEP 5 — AUTH
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <h2>🔐 Step 5: User Authentication System</h2>
+  <p><strong>File: <code>app/auth.py</code></strong></p>
+
+  <p>
+    The authentication system ensures that only registered users can use PhishGuard AI. It handles login, logout, and keeping track of who is currently logged in.
+  </p>
+
+  <h3>How Passwords Are Protected</h3>
+  <p>
+    User passwords are <strong>never</strong> stored as plain text in the database. Instead, they are converted into a secure "hash" using the bcrypt algorithm:
+  </p>
+
+  <div class="code-block"><pre>
+<span class="comment"># When user registers or admin creates an account:</span>
+password = <span class="string">"myPassword123"</span>
+hash = bcrypt.<span class="fn">hashpw</span>(password, bcrypt.<span class="fn">gensalt</span>(rounds=<span class="kw">12</span>))
+<span class="comment"># Stored in database: $2b$12$X9jvbY3kU7v... (unreadable hash)</span>
+
+<span class="comment"># When user logs in, we verify:</span>
+bcrypt.<span class="fn">checkpw</span>(entered_password, stored_hash)  <span class="comment"># Returns True or False</span>
+  </pre></div>
+
+  <div class="info-box">
+    <div class="box-title">💡 Why bcrypt?</div>
+    <p>bcrypt is deliberately slow to compute. This means if a hacker steals the database, it would take <strong>millions of years</strong> to reverse all the hashes using brute-force. The <code>rounds=12</code> setting makes each hash calculation take ~250ms intentionally.</p>
+  </div>
+
+  <h3>How Sessions Work</h3>
+  <p>
+    After successful login, the user gets a <strong>session token</strong> — a long random string stored in their browser as a cookie:
+  </p>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>User logs in successfully</strong>
+        <span>Server generates a random 32-character token using <code>secrets.token_urlsafe(32)</code></span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Token stored in database</strong>
+        <span>The token is saved in the <code>sessions</code> table with an expiry time (12 hours from now)</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Token sent to browser as cookie</strong>
+        <span>The browser saves it securely with <code>httponly=True</code> (JavaScript cannot read it — prevents theft)</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Every page request checks the token</strong>
+        <span>The server looks up the token in the database. If valid and not expired → user is authenticated</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Logout deletes the token</strong>
+        <span>When user logs out, the token is deleted from the database. Even if someone copies the cookie, it won't work anymore.</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- STEP 6 -->
+  <h2>🌐 Step 6: Web API Routes (Backend)</h2>
+  <p><strong>File: <code>app/main.py</code></strong></p>
+
+  <p>
+    The main.py file defines all the <strong>web routes</strong> — URLs that users and the browser can visit. Think of routes as the different "departments" of the application, each doing a specific job.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Route</th>
+        <th>Method</th>
+        <th>Who can access</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>/</code></td>
+        <td>GET</td>
+        <td>Everyone</td>
+        <td>Redirects to dashboard (if logged in) or login page</td>
+      </tr>
+      <tr>
+        <td><code>/login</code></td>
+        <td>GET + POST</td>
+        <td>Everyone</td>
+        <td>Shows login form (GET) and processes login (POST)</td>
+      </tr>
+      <tr>
+        <td><code>/logout</code></td>
+        <td>GET</td>
+        <td>Logged in users</td>
+        <td>Deletes session and redirects to login</td>
+      </tr>
+      <tr>
+        <td><code>/dashboard</code></td>
+        <td>GET</td>
+        <td>Logged in users</td>
+        <td>Shows the main scan interface</td>
+      </tr>
+      <tr>
+        <td><code>/predict</code></td>
+        <td>POST (API)</td>
+        <td>Logged in users</td>
+        <td>The core API — receives content, runs ML model, returns verdict</td>
+      </tr>
+      <tr>
+        <td><code>/admin</code></td>
+        <td>GET</td>
+        <td>Admin only</td>
+        <td>Shows admin panel with all scans, statistics, user management</td>
+      </tr>
+      <tr>
+        <td><code>/admin/scan/{id}/flag</code></td>
+        <td>POST</td>
+        <td>Admin only</td>
+        <td>Allows admin to correct a wrong prediction (flag it)</td>
+      </tr>
+      <tr>
+        <td><code>/admin/user/create</code></td>
+        <td>POST</td>
+        <td>Admin only</td>
+        <td>Creates a new user account</td>
+      </tr>
+      <tr>
+        <td><code>/admin/user/{id}</code></td>
+        <td>POST</td>
+        <td>Admin only</td>
+        <td>Updates user role or activates/deactivates account</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>The /predict Endpoint — Most Important Route</h3>
+  <p>This is the heart of the entire application. Here is exactly what happens when a user clicks "Run Threat Detection":</p>
+
+  <div class="code-block"><pre>
+<span class="comment"># 1. User must be logged in (authentication check)</span>
+<span class="kw">if not</span> user:
+    <span class="kw">return</span> JSONResponse({<span class="string">"error"</span>: <span class="string">"unauthorized"</span>}, status_code=<span class="kw">401</span>)
+
+<span class="comment"># 2. Input must not be empty or too large</span>
+<span class="kw">if</span> len(content) > MAX_INPUT_CHARS:
+    <span class="kw">return</span> JSONResponse({<span class="string">"error"</span>: <span class="string">"input too large"</span>}, status_code=<span class="kw">413</span>)
+
+<span class="comment"># 3. Run the ML model</span>
+verdict, confidence, features, resolved_type = model.<span class="fn">predict</span>(content, content_type)
+
+<span class="comment"># 4. Save the result to database for history tracking</span>
+conn.<span class="fn">execute</span>(<span class="string">"INSERT INTO scans ..."</span>, (user_id, verdict, confidence, ...))
+
+<span class="comment"># 5. Return the result as JSON to the browser</span>
+<span class="kw">return</span> {
+    <span class="string">"verdict"</span>: verdict,          <span class="comment"># "phishing" or "safe"</span>
+    <span class="string">"confidence"</span>: confidence,    <span class="comment"># e.g. 92.5 (percent)</span>
+    <span class="string">"input_type"</span>: resolved_type, <span class="comment"># "url" or "email"</span>
+    <span class="string">"features"</span>: features         <span class="comment"># all 17 extracted features</span>
+}
+  </pre></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     STEP 7 — FRONTEND
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <h2>🖥️ Step 7: User Interface (Frontend Dashboard)</h2>
+  <p><strong>Files: <code>templates/dashboard.html</code>, <code>static/soc.css</code></strong></p>
+
+  <p>
+    The user interface was designed with a <strong>SOC (Security Operations Center)</strong> aesthetic — dark theme, terminal-style panels, and real-time data visualization. This makes the tool feel professional and serious, matching its security purpose.
+  </p>
+
+  <h3>Dashboard Layout</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📥</div>
+      <div class="card-title">Left Panel: Threat Intake Console</div>
+      <div class="card-desc">
+        <ul style="padding-left:16px; font-size:13px; color:#475569;">
+          <li>Input type selector (Auto / URL / Email)</li>
+          <li>Text area to paste suspicious content</li>
+          <li>Character counter (max 50,000)</li>
+          <li>Run Threat Detection button</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Right Panel: Detection Verdict</div>
+      <div class="card-desc">
+        <ul style="padding-left:16px; font-size:13px; color:#475569;">
+          <li>Large verdict badge (SAFE / PHISHING / SUSPICIOUS)</li>
+          <li>Visual confidence meter (10 segments)</li>
+          <li>Supporting evidence list with severity tags</li>
+          <li>Expandable raw JSON feature data</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3>How the Frontend Communicates with the Backend</h3>
+  <p>
+    The dashboard uses a technique called <strong>fetch API (AJAX)</strong> — when you click "Run Threat Detection", the page does NOT reload. Instead, it sends the data silently in the background and updates the result panel dynamically:
+  </p>
+
+  <div class="code-block"><pre>
+<span class="comment">// JavaScript: Send scan request without reloading the page</span>
+<span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="string">"/predict"</span>, {
+    method: <span class="string">"POST"</span>,
+    headers: { <span class="string">"Content-Type"</span>: <span class="string">"application/json"</span> },
+    body: JSON.<span class="fn">stringify</span>({ content: content, content_type: inputType })
+});
+
+<span class="kw">const</span> data = <span class="kw">await</span> response.<span class="fn">json</span>();
+<span class="fn">renderVerdict</span>(data);  <span class="comment">// Update the UI with the result</span>
+  </pre></div>
+
+  <h3>Evidence List Generation</h3>
+  <p>
+    The UI doesn't just show "PHISHING" — it explains <em>why</em>. For each triggered warning signal, an evidence card is shown:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Severity Level</th>
+        <th>Color</th>
+        <th>Triggered When</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CRITICAL</strong></td>
+        <td>🔴 Red</td>
+        <td>Suspicious TLD detected, or raw IP address used in URL</td>
+      </tr>
+      <tr>
+        <td><strong>HIGH</strong></td>
+        <td>🟠 Orange</td>
+        <td>Login keywords found, script injection detected, "@" in URL</td>
+      </tr>
+      <tr>
+        <td><strong>WARNING</strong></td>
+        <td>🟡 Yellow</td>
+        <td>High entropy, excessive subdomains, HTTP (no SSL), phishing keywords</td>
+      </tr>
+      <tr>
+        <td><strong>SAFE</strong></td>
+        <td>🟢 Green</td>
+        <td>No red flags found — content passes all heuristic checks</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- STEP 8 -->
+  <h2>👑 Step 8: Admin Panel</h2>
+  <p><strong>Files: <code>templates/admin.html</code> and admin routes in main.py</strong></p>
+
+  <p>
+    The Admin Panel is a separate, restricted section only accessible to users with the "admin" role. It provides complete oversight of the system.
+  </p>
+
+  <h3>Admin Panel Features</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Statistics Dashboard</div>
+      <div class="card-desc">Total scans, phishing count, safe count, flagged items, total registered users — all shown at a glance.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Model Accuracy Tracking</div>
+      <div class="card-desc">If admin corrects any predictions, the system calculates real-world accuracy % from these corrections.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Full Scan History</div>
+      <div class="card-desc">View the last 100 scans from all users including the content, verdict, confidence, and timestamps.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <div class="card-title">User Management</div>
+      <div class="card-desc">Create new user accounts, change roles (user ↔ admin), activate or deactivate accounts.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚩</div>
+      <div class="card-title">Prediction Flagging</div>
+      <div class="card-desc">Admin can mark any scan as wrong and provide the correct label, enabling future model improvement.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Role-Based Protection</div>
+      <div class="card-desc">Non-admin users who try to access /admin are shown a "Forbidden" page with 403 status code.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 6 — END TO END FLOW
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 06</div>
+    <div class="chapter-title">Complete End-to-End Flow</div>
+    <div class="chapter-intro">Tracing a single scan from user input to final result.</div>
+  </div>
+
+  <p>Let's trace what happens when a user pastes <code>http://login-verify-account.xyz/secure</code> and clicks Scan:</p>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>User pastes the URL and clicks "Run Threat Detection"</strong>
+        <span>The browser's JavaScript sends a POST request to /predict with the content as JSON payload.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Server checks authentication</strong>
+        <span>The session cookie is verified. The user's ID and role are confirmed from the database.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Auto-detect: it's a URL</strong>
+        <span>features.py detects it starts with http:// and has no spaces → classified as URL type.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>17 features are calculated</strong>
+        <span>length=43, https=0, has_at=0, ip_address=0, subdomain_count=0, domain_length=29, tld_suspicious=1 (.xyz), keyword_count=3 (login, verify, account), has_login_keyword=1, entropy≈4.1, etc.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Random Forest model analyzes the 17 numbers</strong>
+        <span>150 decision trees each examine the features. 140 trees say "phishing", 10 say "safe".</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <strong>Result: PHISHING with 93.3% confidence</strong>
+        <span>140/150 = 93.3% → verdict = "phishing", confidence = 93.3%</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <strong>Result saved to database</strong>
+        <span>A new row is inserted into the scans table with all details including the features JSON.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">8</div>
+      <div class="step-content">
+        <strong>JSON response sent back to browser</strong>
+        <span>{verdict: "phishing", confidence: 93.3, features: {...}, input_type: "url"}</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">9</div>
+      <div class="step-content">
+        <strong>Dashboard renders the result</strong>
+        <span>The verdict panel shows 🛑 PHISHING badge, 93.3% confidence meter, and evidence cards: CRITICAL - suspicious TLD (.xyz), HIGH - login keyword found, WARNING - no HTTPS, etc.</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 7 — SECURITY
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 07</div>
+    <div class="chapter-title">Security Features</div>
+    <div class="chapter-intro">How the application itself is kept secure.</div>
+  </div>
+
+  <p>A security application must itself be secure. Here are the security measures implemented in PhishGuard AI:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Security Feature</th>
+        <th>How Implemented</th>
+        <th>Protection Against</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Password Hashing</td>
+        <td>bcrypt with cost factor 12</td>
+        <td>Stolen database password exposure</td>
+      </tr>
+      <tr>
+        <td>Secure Session Tokens</td>
+        <td>secrets.token_urlsafe(32) — 256-bit random</td>
+        <td>Session guessing / brute-force attacks</td>
+      </tr>
+      <tr>
+        <td>HttpOnly Cookies</td>
+        <td>session_token cookie with httponly=True</td>
+        <td>XSS attacks stealing the session cookie via JavaScript</td>
+      </tr>
+      <tr>
+        <td>SameSite Cookie Policy</td>
+        <td>samesite="lax"</td>
+        <td>Cross-Site Request Forgery (CSRF) attacks</td>
+      </tr>
+      <tr>
+        <td>Session Expiry</td>
+        <td>Sessions expire after 12 hours automatically</td>
+        <td>Persistent unauthorized access if browser is left open</td>
+      </tr>
+      <tr>
+        <td>Input Length Limit</td>
+        <td>MAX_INPUT_CHARS = 20,000</td>
+        <td>Denial of Service via massive input payloads</td>
+      </tr>
+      <tr>
+        <td>Parameterized SQL Queries</td>
+        <td>All DB queries use ? placeholders</td>
+        <td>SQL Injection attacks</td>
+      </tr>
+      <tr>
+        <td>Role-Based Access Control</td>
+        <td>require_admin() check on all /admin routes</td>
+        <td>Unauthorized access to admin functionality</td>
+      </tr>
+      <tr>
+        <td>Account Deactivation</td>
+        <td>is_active field + check on session validation</td>
+        <td>Disabled accounts still being able to log in</td>
+      </tr>
+      <tr>
+        <td>Foreign Key Constraints</td>
+        <td>PRAGMA foreign_keys=ON in SQLite</td>
+        <td>Orphaned session records if a user is deleted</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    <div class="box-title">✅ Security Summary</div>
+    <p>The application follows OWASP (Open Web Application Security Project) best practices for authentication, session management, and input validation. These are industry-standard security requirements.</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 8 — LIMITATIONS & FUTURE
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 08</div>
+    <div class="chapter-title">Limitations &amp; Future Scope</div>
+    <div class="chapter-intro">What the system cannot do yet, and how it could be improved.</div>
+  </div>
+
+  <h2>⚠️ Current Limitations</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">No Live URL Fetching</div>
+      <div class="card-desc">The system analyzes the URL text only. It does not visit the URL and inspect the actual webpage content. A sophisticated phishing site might pass our text analysis.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Single Worker Only</div>
+      <div class="card-desc">The app runs on a single Uvicorn worker. It cannot handle thousands of concurrent users without scaling.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">Static Model</div>
+      <div class="card-desc">The ML model is trained once and does not learn from new scans automatically. Retraining is a manual process.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📧</div>
+      <div class="card-title">No Email Integration</div>
+      <div class="card-desc">Users manually paste email content. There is no direct Gmail/Outlook plugin integration yet.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">No Mobile App</div>
+      <div class="card-desc">The UI is web-based and responsive but there is no dedicated native mobile application.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <div class="card-title">No Password Reset</div>
+      <div class="card-desc">Users cannot reset their own passwords — an admin must create a new account if a user forgets their password.</div>
+    </div>
+  </div>
+
+  <h2>🚀 Future Scope</h2>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Live Webpage Scanning</strong>
+        <span>Use Python's requests library to actually visit the URL and analyze the page's HTML, title, redirect chain, and SSL certificate details for deeper analysis.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Deep Learning Model</strong>
+        <span>Replace Random Forest with a transformer-based NLP model (like BERT) that understands the semantic meaning of email text, not just keyword presence.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Browser Extension</strong>
+        <span>Build a Chrome/Firefox extension that automatically scans every URL as you browse and warns you before you click a phishing link.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Continuous Learning</strong>
+        <span>Implement an automated retraining pipeline. When admins correct predictions, those corrections feed back into a new model training job.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Email Client Integration</strong>
+        <span>Build a plugin for Gmail and Outlook that scans incoming emails in real-time and highlights suspected phishing attempts directly in the inbox.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <strong>REST API for Third-Party Use</strong>
+        <span>Open an authenticated REST API so other applications, security tools, or developers can use PhishGuard AI's detection engine.</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 9 — HOW TO RUN THE PROJECT
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 09</div>
+    <div class="chapter-title">How to Run the Project</div>
+    <div class="chapter-intro">Complete setup guide from scratch to running application.</div>
+  </div>
+
+  <p>Here is the exact sequence of commands to set up and run PhishGuard AI from scratch:</p>
+
+  <h2>📋 Prerequisites</h2>
+  <div class="pill-grid">
+    <span class="pill green">Python 3.10+</span>
+    <span class="pill green">pip (Python package manager)</span>
+    <span class="pill green">Internet connection (for first-time model training)</span>
+    <span class="pill warn">No Docker needed</span>
+    <span class="pill warn">No Node.js needed</span>
+    <span class="pill warn">No database server needed</span>
+  </div>
+
+  <h2>🚀 Setup Commands (Step by Step)</h2>
+
+  <div class="code-block"><pre>
+<span class="comment"># Step 1: Create a virtual environment (isolated Python workspace)</span>
+python -m venv .venv
+
+<span class="comment"># Step 2: Activate the virtual environment</span>
+.venv\Scripts\activate       <span class="comment"># Windows</span>
+source .venv/bin/activate    <span class="comment"># macOS / Linux</span>
+
+<span class="comment"># Step 3: Install all required Python packages</span>
+pip install -r requirements.txt
+
+<span class="comment"># Step 4: Initialize the database and create default user accounts</span>
+python scripts/init_db.py
+
+<span class="comment"># Step 5: Train the AI model (downloads PhishTank data + trains Random Forest)</span>
+python scripts/train_model.py
+<span class="comment"># This takes 1-3 minutes. Creates model/model.joblib file.</span>
+
+<span class="comment"># Step 6: Start the web server</span>
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+
+<span class="comment"># Step 7: Open your browser and visit:</span>
+<span class="string">http://127.0.0.1:8000</span>
+  </pre></div>
+
+  <h2>🔑 Default Login Credentials</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Account Type</th>
+        <th>Username</th>
+        <th>Password</th>
+        <th>Access Level</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Administrator</strong></td>
+        <td>admin</td>
+        <td>admin1234</td>
+        <td>Full access — admin panel, user management, scan history</td>
+      </tr>
+      <tr>
+        <td><strong>Regular User</strong></td>
+        <td>user</td>
+        <td>user1234</td>
+        <td>Scan interface only — can run scans, see own results</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn-box">
+    <div class="box-title">⚠️ Important Security Note</div>
+    <p>Change the default passwords immediately after first login in any real-world deployment. The default credentials are only for testing and development purposes.</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     CHAPTER 10 — CONCLUSION
+═══════════════════════════════════════════════════════════ -->
+<div class="page section-break">
+  <div class="chapter">
+    <div class="chapter-number">Chapter 10</div>
+    <div class="chapter-title">Conclusion</div>
+    <div class="chapter-intro">Summary of what was achieved and the value of this project.</div>
+  </div>
+
+  <p>
+    PhishGuard AI successfully demonstrates the application of <strong>Machine Learning in cybersecurity</strong> to solve a real-world problem that affects millions of people globally. The project achieves all of its original objectives:
+  </p>
+
+  <div class="success-box">
+    <div class="box-title">✅ All Objectives Achieved</div>
+    <p>✓ Real-time phishing detection using ML &nbsp;|&nbsp; ✓ Both URL and Email analysis &nbsp;|&nbsp; ✓ Multi-user authentication system &nbsp;|&nbsp; ✓ Admin management panel &nbsp;|&nbsp; ✓ Lightweight deployment (no Docker/cloud required) &nbsp;|&nbsp; ✓ Explainable results with evidence</p>
+  </div>
+
+  <h2>📚 Academic Contributions</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <div class="card-title">Feature Engineering Research</div>
+      <div class="card-desc">Designed and implemented 17 meaningful numerical features from raw text — combining URL structure analysis, NLP keyword detection, and information theory (Shannon entropy).</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">Applied Machine Learning</div>
+      <div class="card-desc">Applied the Random Forest ensemble learning algorithm to a real cybersecurity dataset (PhishTank) achieving high classification accuracy.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <div class="card-title">Secure Web Engineering</div>
+      <div class="card-desc">Built a production-quality secure web application implementing OWASP security best practices including bcrypt authentication, session management, and CSRF protection.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Explainable AI</div>
+      <div class="card-desc">Implemented a human-readable evidence system that explains exactly why a URL or email was flagged — making AI decisions transparent and understandable.</div>
+    </div>
+  </div>
+
+  <h2>🎯 Key Technical Learnings</h2>
+
+  <ul class="steps">
+    <li>
+      <div class="step-num">✓</div>
+      <div class="step-content">
+        <strong>Machine Learning is only as good as its features</strong>
+        <span>The quality of the 17 features we engineer determines the model's accuracy more than the choice of algorithm.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">✓</div>
+      <div class="step-content">
+        <strong>Security must be built in, not bolted on</strong>
+        <span>Authentication, session management, and input validation were designed from day one — not added later as an afterthought.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">✓</div>
+      <div class="step-content">
+        <strong>Simplicity enables reliability</strong>
+        <span>By avoiding complex infrastructure (no Docker, no cloud), the system is easy to deploy, debug, and maintain — making it more practical for real-world use.</span>
+      </div>
+    </li>
+    <li>
+      <div class="step-num">✓</div>
+      <div class="step-content">
+        <strong>Real data beats synthetic data</strong>
+        <span>Training on real PhishTank phishing URLs (rather than only generated examples) gives the model exposure to actual attacker behavior and patterns.</span>
+      </div>
+    </li>
+  </ul>
+
+  <div style="margin-top: 50px; text-align: center; padding: 40px; background: linear-gradient(135deg, #0f172a, #1e3a5f); border-radius: 16px; color: white;">
+    <div style="font-size: 36px; margin-bottom: 12px;">🛡️</div>
+    <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">PhishGuard AI</div>
+    <div style="color: #94a3b8; font-size: 14px; margin-top: 8px;">Protecting users from phishing through intelligent, explainable AI</div>
+    <div style="width: 60px; height: 2px; background: linear-gradient(90deg, #00c8ff, #0080ff); margin: 20px auto;"></div>
+    <div style="color: #64748b; font-size: 12px;">End of Documentation</div>
+  </div>
+</div>
+
+</body>
+</html>
